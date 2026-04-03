@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dead Man's Switch — Secure Digital Legacy</title>
+  <meta name="description" content="Zero-knowledge encrypted file storage with automatic trusted-contact transfer. Your digital legacy, secured." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☠️</text></svg>" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+
+<div class="index-layout">
+
+  <!-- ── Hero Side ──────────────────────────────────────────────── -->
+  <section class="index-hero">
+    <div>
+      <div class="hero-badge">
+        <span>🔐</span> Zero-Knowledge Encryption
+      </div>
+      <h1 class="hero-title">Your Digital Legacy,<br>Secured.</h1>
+      <p class="hero-description">
+        Dead Man's Switch automatically delivers your encrypted files to a trusted person
+        if you ever go dark. Your files are encrypted in your browser — we never see them.
+      </p>
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-icon">🔒</div>
+          <div class="feature-text">
+            <strong>AES-256-GCM Encryption</strong>
+            Files are encrypted before they leave your device using your password.
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">⏳</div>
+          <div class="feature-text">
+            <strong>Automatic Dead Man's Switch</strong>
+            48h inactivity → warning. 72h total → files sent to your trusted contact.
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🕵️</div>
+          <div class="feature-text">
+            <strong>Zero-Knowledge Architecture</strong>
+            We never store your password or decryption key. Only you can decrypt.
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🛡️</div>
+          <div class="feature-text">
+            <strong>Bank-Grade Security</strong>
+            PBKDF2 key derivation, signed expiring links, rate limiting, HSTS.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Auth Side ───────────────────────────────────────────────── -->
+  <section class="index-auth">
+    <div class="auth-card glass">
+      <div class="auth-logo">☠️</div>
+      <h2 class="auth-title">Dead Man's Switch</h2>
+      <p class="auth-subtitle">Secure your digital legacy</p>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-login">Sign In</button>
+        <button class="tab-btn" id="tab-signup">Create Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="Your password" autocomplete="current-password" required />
+        </div>
+        <div id="login-error" class="form-msg" role="alert"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">
+          Sign In
+        </button>
+      </form>
+
+      <!-- Signup Form -->
+      <form id="signup-form" class="hidden" novalidate>
+        <div class="form-group">
+          <label for="signup-email">Email Address</label>
+          <input type="email" id="signup-email" placeholder="you@example.com" autocomplete="email" required />
+        </div>
+        <div class="form-group">
+          <label for="signup-password">Password</label>
+          <input type="password" id="signup-password" placeholder="Min 8 chars, 1 upper, 1 number" autocomplete="new-password" required />
+        </div>
+        <div class="form-group">
+          <label for="signup-confirm">Confirm Password</label>
+          <input type="password" id="signup-confirm" placeholder="Repeat password" autocomplete="new-password" required />
+        </div>
+        <div id="signup-error" class="form-msg" role="alert"></div>
+        <div id="signup-success" class="form-msg" role="status"></div>
+
+        <!-- Security notice -->
+        <div style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.25); border-radius:8px; padding:12px; margin-bottom:14px; font-size:12px; color:#f59e0b; line-height:1.5;">
+          ⚠️ <strong>Important:</strong> Your encryption key is derived from your password.
+          If you forget your password, files <strong>cannot be recovered</strong>. Write it down safely.
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">
+          Create Account
+        </button>
+      </form>
+    </div>
+
+    <!-- Security assurance -->
+    <p style="margin-top:20px; font-size:12px; color:var(--text-muted); text-align:center; max-width:360px;">
+      🔐 All files encrypted client-side · PBKDF2-SHA256 key derivation · 
+      AES-256-GCM · Zero-knowledge server
+    </p>
+  </section>
+
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container" aria-live="polite"></div>
+
+<script type="module" src="./js/auth.js"></script>
+</body>
+</html>

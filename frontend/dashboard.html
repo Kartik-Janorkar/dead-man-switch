@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Dead Man's Switch</title>
+  <meta name="description" content="Manage your encrypted files and dead man's switch settings." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☠️</text></svg>" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+
+<!-- ── Loading Overlay ─────────────────────────────────────────── -->
+<div id="loading-overlay">
+  <div class="loading-logo">☠️</div>
+  <div class="loading-text">Loading your secure vault…</div>
+</div>
+
+<!-- ── Password Modal (re-entry after session expires) ─────────── -->
+<div id="pwd-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Enter password">
+  <div class="modal-box">
+    <div class="modal-title">🔑 Enter Your Password</div>
+    <p class="modal-subtitle">
+      Your encryption key needs to be derived from your password.
+      This happens entirely in your browser — we never see it.
+    </p>
+    <div class="form-group">
+      <label for="pwd-input">Password</label>
+      <input type="password" id="pwd-input" placeholder="Your account password" autocomplete="current-password" />
+    </div>
+    <button id="pwd-confirm-btn" class="btn btn-primary" style="width:100%;">Unlock Vault</button>
+  </div>
+</div>
+
+<!-- ── Dashboard Layout ────────────────────────────────────────── -->
+<div class="dashboard-layout">
+
+  <!-- TopBar -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="topbar-brand-icon">☠️</span>
+      Dead Man's Switch
+    </div>
+    <div class="topbar-right">
+      <div class="user-avatar" id="user-initials">?</div>
+      <span style="font-size:13px; color:var(--text-secondary);" id="user-email">Loading…</span>
+      <button id="btn-logout" class="btn btn-ghost" style="padding:8px 16px; font-size:13px;">Sign Out</button>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Status</div>
+      <div style="padding: 10px 12px; margin-bottom: 8px;">
+        <div id="status-badge" class="status-badge badge-active">Loading…</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Actions</div>
+      <button id="btn-checkin" class="sidebar-item btn-success" style="background:rgba(16,185,129,0.12); color:var(--emerald); border:1px solid rgba(16,185,129,0.25); margin-bottom:4px;">
+        💚 I'm Alive — Check In
+      </button>
+      <button id="btn-activity" class="sidebar-item">
+        📋 Activity Log
+      </button>
+      <button id="btn-trigger" class="sidebar-item" style="color:var(--rose);">
+        🚨 Emergency Transfer
+      </button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Security</div>
+      <div style="padding: 10px 12px; font-size: 12px; color: var(--text-muted); line-height: 1.5;">
+        🔒 Files encrypted client-side<br>
+        🛡️ Zero-knowledge server<br>
+        🔑 PBKDF2 + AES-256-GCM
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- Page header -->
+    <div>
+      <h1 class="page-title">Secure Vault</h1>
+      <p class="page-subtitle">Your encrypted files and dead man's switch configuration</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="card-title">⏱️ Last Active</div>
+        <div class="card-value" id="last-active" style="font-size:18px;">—</div>
+        <div class="card-label" id="hours-inactive">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="card-title">📁 Encrypted Files</div>
+        <div class="card-value" id="file-count-stat">0</div>
+        <div class="card-label">securely stored</div>
+      </div>
+      <div class="stat-card">
+        <div class="card-title">⚡ Next Action</div>
+        <div class="card-value" style="font-size:14px; line-height:1.4;" id="next-action">—</div>
+      </div>
+    </div>
+
+    <!-- Inactivity Progress -->
+    <div class="card">
+      <div class="card-title">⏳ Inactivity Timer</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="inactivity-bar" style="width:0%"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:12px; color:var(--text-muted);">
+        <span>Active</span>
+        <span>⚠️ Warning (48h)</span>
+        <span>🔴 Transfer (72h)</span>
+      </div>
+    </div>
+
+    <!-- Upload Section -->
+    <div class="card">
+      <div class="files-header">
+        <div class="card-title" style="margin-bottom:0;">📤 Upload Encrypted Files</div>
+      </div>
+      <!-- Upload progress -->
+      <div id="upload-progress" class="upload-progress-wrap hidden">
+        <div id="upload-label">Preparing…</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="upload-bar" style="width:0%"></div>
+        </div>
+      </div>
+      <!-- Drop zone -->
+      <div class="drop-zone" id="drop-zone" role="button" tabindex="0"
+           aria-label="Drop files here or click to upload">
+        <div class="drop-zone-icon">📂</div>
+        <div class="drop-zone-text">Drop files here, or click to select</div>
+        <div class="drop-zone-hint">Files are AES-256 encrypted before upload · Max 50 MB each</div>
+      </div>
+      <input type="file" id="file-input" multiple class="sr-only" aria-label="File input" />
+    </div>
+
+    <!-- Files List -->
+    <div class="card">
+      <div class="files-header">
+        <div class="card-title" style="margin-bottom:0;">🗃️ Your Files</div>
+      </div>
+      <div id="files-empty" class="files-empty">
+        <div class="files-empty-icon">🔒</div>
+        <p>No files yet. Upload your first encrypted file above.</p>
+      </div>
+      <div id="files-list" class="files-list"></div>
+    </div>
+
+    <!-- Trusted Contact -->
+    <div class="card">
+      <div class="card-title">👤 Trusted Contact</div>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">
+        If you're inactive for 72 hours, this person will receive a link to your encrypted files.
+        They'll need your password to decrypt them in their browser.
+      </p>
+      <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;">
+        Current: <strong id="trusted-display">Not set</strong>
+      </p>
+      <form id="trusted-form" novalidate>
+        <div class="trusted-form-row">
+          <div class="form-group">
+            <label for="trusted-email">Trusted Email Address</label>
+            <input type="email" id="trusted-email" placeholder="trusted@example.com" autocomplete="off" />
+          </div>
+          <button type="submit" class="btn btn-primary">Save</button>
+          <button type="button" id="remove-trusted" class="btn btn-ghost">Remove</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Activity Log Panel (hidden by default) -->
+    <div id="activity-panel" class="card hidden">
+      <div class="card-title">📋 Activity Log</div>
+      <div id="activity-list"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container" aria-live="polite"></div>
+
+<script type="module" src="./js/dashboard.js"></script>
+</body>
+</html>

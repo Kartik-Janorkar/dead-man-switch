@@ -1,0 +1,52 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Python / Backend
+# ─────────────────────────────────────────────────────────────────────────────
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Pytest / Testing
+.pytest_cache/
+.coverage
+htmlcov/
+tests/.pytest_cache/
+
+# Databases
+*.db
+*.sqlite3
+
+# Uploads / Storage
+uploads/
+backend/uploads/
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Secrets & Configuration (CRITICAL TO IGNORE)
+# ─────────────────────────────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ─────────────────────────────────────────────────────────────────────────────
+# IDE / OS specific configurations
+# ─────────────────────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# MacOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini

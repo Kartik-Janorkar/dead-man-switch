@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>File Transfer — Dead Man's Switch</title>
+  <meta name="description" content="Trusted contact download page — decrypt and download files." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☠️</text></svg>" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+
+<div class="transfer-layout">
+  <div class="transfer-card glass">
+    <div style="text-align:center; margin-bottom:8px; font-size:40px;">📦</div>
+    <h1 style="text-align:center; font-size:24px; font-weight:800; margin-bottom:8px;">Files Ready for You</h1>
+    <p id="transfer-subtitle" style="text-align:center; color:var(--text-muted); font-size:14px; margin-bottom:28px;">
+      Loading transfer details…
+    </p>
+
+    <!-- Step 1: Enter password -->
+    <div id="step-password">
+      <div style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.25); border-radius:10px; padding:14px 16px; margin-bottom:20px; font-size:13px; color:#f59e0b; line-height:1.6;">
+        🔑 <strong>Password Required:</strong> Files were encrypted with the owner's password.
+        Enter it below to decrypt. This happens entirely in <strong>your browser</strong> — we never see the password.
+      </div>
+
+      <div class="form-group">
+        <label for="owner-password">Owner's Password</label>
+        <input type="password" id="owner-password" placeholder="Enter the file owner's password" />
+      </div>
+      <div id="pwd-error" class="form-msg"></div>
+      <button id="btn-unlock" class="btn btn-primary" style="width:100%; margin-top:8px;">
+        🔓 Unlock & Decrypt Files
+      </button>
+    </div>
+
+    <!-- Step 2: File list -->
+    <div id="step-files" class="hidden">
+      <div id="transfer-file-list" class="files-list" style="margin-bottom:16px;"></div>
+      <button id="btn-download-all" class="btn btn-primary" style="width:100%;">
+        ⬇️ Download All Files
+      </button>
+    </div>
+
+    <!-- Error state -->
+    <div id="step-error" class="hidden" style="text-align:center; padding:20px 0;">
+      <div style="font-size:48px; margin-bottom:12px;">⚠️</div>
+      <h2 style="font-size:18px; margin-bottom:8px;" id="error-title">Transfer Link Invalid</h2>
+      <p style="font-size:14px; color:var(--text-muted);" id="error-detail">
+        This link has expired, already been used, or is invalid.
+      </p>
+    </div>
+  </div>
+
+  <p style="margin-top:16px; font-size:12px; color:var(--text-muted); text-align:center;">
+    Powered by Dead Man's Switch · Zero-knowledge decryption
+  </p>
+</div>
+
+<div id="toast-container" aria-live="polite"></div>
+
+<script type="module">
+  import { deriveKey, decryptFile, triggerDownload } from "./js/crypto.js";
+  import { formatBytes, formatDate, getFileIcon } from "./js/files.js";
+
+  const API_BASE = window.location.origin;
+
+  // Parse URL params
+  const params = new URLSearchParams(location.search);
+  const token = params.get("token");
+  const salt  = params.get("salt");
+
+  let files = [];
+  let derivedKey = null;
+
+  function showToast(msg, type = "info") {
+    const el = document.createElement("div");
+    el.className = `toast toast-${type}`;
+    el.textContent = msg;
+    document.getElementById("toast-container").appendChild(el);
+    requestAnimationFrame(() => el.classList.add("show"));
+    setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 300); }, 3500);
+  }
+
+  function escHtml(s) {
+    return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  // Load transfer details
+  async function init() {
+    if (!token || !salt) {
+      showError("Missing Parameters", "The transfer link is incomplete or malformed.");
+      return;
+    }
+    try {
+      const res = await fetch(`${API_BASE}/switch/download/${token}`);
+      if (!res.ok) {
+        const data = await res.json();
+        showError("Link Invalid", data.detail || "This transfer link is invalid or has expired.");
+        return;
+      }
+      const data = await res.json();
+      files = data.files || [];
+      document.getElementById("transfer-subtitle").textContent =
+        `${files.length} encrypted file(s) waiting to be decrypted`;
+    } catch (err) {
+      showError("Connection Failed", "Could not connect to the server. Please try again.");
+    }
+  }
+
+  function showError(title, detail) {
+    document.getElementById("step-password").classList.add("hidden");
+    document.getElementById("step-error").classList.remove("hidden");
+    document.getElementById("error-title").textContent = title;
+    document.getElementById("error-detail").textContent = detail;
+  }
+
+  // Unlock button
+  document.getElementById("btn-unlock").addEventListener("click", async () => {
+    const pwd = document.getElementById("owner-password").value;
+    const errEl = document.getElementById("pwd-error");
+    errEl.textContent = "";
+    if (!pwd) { errEl.textContent = "Please enter the password"; errEl.className = "form-msg error"; return; }
+
+    const btn = document.getElementById("btn-unlock");
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner"></span> Deriving key…`;
+
+    try {
+      derivedKey = await deriveKey(pwd, salt);
+
+      // Test decrypt first file's metadata to validate key (if any)
+      // We'll just show the file list and let download validate
+      renderFileList();
+      document.getElementById("step-password").classList.add("hidden");
+      document.getElementById("step-files").classList.remove("hidden");
+      showToast("Key ready — click a file to decrypt and download", "success");
+    } catch (err) {
+      errEl.textContent = "Failed to derive key. Invalid password?";
+      errEl.className = "form-msg error";
+      btn.disabled = false;
+      btn.innerHTML = "🔓 Unlock & Decrypt Files";
+    }
+  });
+
+  function renderFileList() {
+    const list = document.getElementById("transfer-file-list");
+    list.innerHTML = files.map(f => `
+      <div class="file-item" data-id="${f.id}">
+        <div class="file-icon">${getFileIcon(f.mime_type)}</div>
+        <div class="file-info">
+          <div class="file-name">${escHtml(f.original_name_hint)}</div>
+          <div class="file-meta">${formatBytes(f.file_size)} · ${formatDate(f.uploaded_at)}</div>
+        </div>
+        <button class="btn-icon btn-download single-dl" data-id="${f.id}" title="Download">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </button>
+      </div>
+    `).join("");
+
+    list.querySelectorAll(".single-dl").forEach(btn => {
+      btn.addEventListener("click", () => downloadFile(btn.dataset.id));
+    });
+  }
+
+  async function downloadFile(fileId) {
+    const file = files.find(f => f.id === fileId);
+    if (!file || !derivedKey) return;
+    showToast("Decrypting…", "info");
+    try {
+      const res = await fetch(`${API_BASE}/switch/download/${token}/file/${fileId}`);
+      if (!res.ok) throw new Error("Download failed");
+      const ciphertext = await res.arrayBuffer();
+      const iv = file.file_iv;
+      const plaintext = await decryptFile(ciphertext, derivedKey, iv);
+      triggerDownload(plaintext, file.original_name_hint, file.mime_type);
+      showToast(`${file.original_name_hint} downloaded`, "success");
+    } catch (err) {
+      showToast(`Decryption failed: ${err.message}`, "error");
+    }
+  }
+
+  document.getElementById("btn-download-all").addEventListener("click", async () => {
+    for (const file of files) {
+      await downloadFile(file.id);
+      await new Promise(r => setTimeout(r, 500)); // slight delay between downloads
+    }
+  });
+
+  init();
+</script>
+</body>
+</html>
