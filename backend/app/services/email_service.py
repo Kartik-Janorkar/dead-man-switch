@@ -135,13 +135,15 @@ def _otp_body(otp: str) -> str:
 def _send_email_sync(to: str, subject: str, html_body: str) -> None:
     """Send email synchronously via SMTP."""
     if not settings.SMTP_USERNAME or not settings.SMTP_PASSWORD:
+        print(f"EMAIL ERROR: SMTP credentials missing! Username: {settings.SMTP_USERNAME}, Password length: {len(settings.SMTP_PASSWORD) if settings.SMTP_PASSWORD else 0}", flush=True)
         logger.warning("SMTP not configured — email NOT sent to %s (subject: %s)", to, subject)
-        # Print to console in dev mode so devs can see the email
         if settings.DEBUG:
             logger.info("=== DEV EMAIL (not sent) ==================")
             logger.info("To: %s | Subject: %s", to, subject)
             logger.info("===========================================")
         return
+
+    print(f"Attempting to send email to {to} using {settings.SMTP_USERNAME}", flush=True)
 
     msg = MIMEMultipart("alternative")
     msg["Subject"] = subject
@@ -152,17 +154,23 @@ def _send_email_sync(to: str, subject: str, html_body: str) -> None:
     try:
         ctx = ssl.create_default_context()
         if settings.SMTP_TLS:
+            print("Connecting via TLS to port 587...", flush=True)
             with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT) as server:
                 server.ehlo()
                 server.starttls(context=ctx)
+                print("Logging into SMTP...", flush=True)
                 server.login(settings.SMTP_USERNAME, settings.SMTP_PASSWORD)
+                print("Sending message...", flush=True)
                 server.send_message(msg)
         else:
+            print("Connecting via SSL...", flush=True)
             with smtplib.SMTP_SSL(settings.SMTP_HOST, settings.SMTP_PORT, context=ctx) as server:
                 server.login(settings.SMTP_USERNAME, settings.SMTP_PASSWORD)
                 server.send_message(msg)
+        print("EMAIL SUCCESS: Email successfully sent!", flush=True)
         logger.info("Email sent to %s — %s", to, subject)
-    except smtplib.SMTPException as exc:
+    except Exception as exc:
+        print(f"CRITICAL EMAIL EXCEPTION: {exc}", flush=True)
         logger.error("Failed to send email to %s: %s", to, exc)
         raise
 

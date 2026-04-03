@@ -1,7 +1,7 @@
 
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, BackgroundTasks, status
 from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -136,6 +136,7 @@ async def remove_trusted_contact(
 @limiter.limit("3/hour")
 async def manual_trigger(
     request: Request,
+    background_tasks: BackgroundTasks,
     current_user: User = Depends(auth_service.get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -153,16 +154,14 @@ async def manual_trigger(
         f"?token={token_obj.token}&salt={current_user.key_salt}"
     )
 
-    import asyncio
-    asyncio.create_task(
-        email_service.send_transfer_email(
-            to=current_user.trusted_email,
-            owner_email=current_user.email,
-            file_count=file_count,
-            download_url=download_url,
-            expires_hours=settings.DOWNLOAD_TOKEN_EXPIRE_HOURS,
-            key_salt=current_user.key_salt,
-        )
+    background_tasks.add_task(
+        email_service.send_transfer_email,
+        to=current_user.trusted_email,
+        owner_email=current_user.email,
+        file_count=file_count,
+        download_url=download_url,
+        expires_hours=settings.DOWNLOAD_TOKEN_EXPIRE_HOURS,
+        key_salt=current_user.key_salt,
     )
 
     current_user.switch_status = SwitchStatus.transferred
