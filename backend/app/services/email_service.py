@@ -43,12 +43,12 @@ def _base_template(title: str, body: str) -> str:
 <body>
   <div class="wrapper">
     <div class="card">
-      <div class="logo">☠️ Dead Man's Switch</div>
+      <div class="logo">🔒 Automated Secure Vault</div>
       {body}
     </div>
     <div class="footer">
       This is an automated security notification. Do not reply to this email.<br>
-      © Dead Man's Switch — Your digital estate, secured.
+      © Automated Secure Vault — Your digital estate, secured.
     </div>
   </div>
 </body>
@@ -57,7 +57,7 @@ def _base_template(title: str, body: str) -> str:
 
 def _welcome_body(email: str) -> str:
     return f"""
-    <h1>Welcome to Dead Man's Switch 🔐</h1>
+    <h1>Welcome to Automated Secure Vault 🔐</h1>
     <p>Your account <strong>{email}</strong> has been created successfully.</p>
     <p>Your files are protected with <strong>AES-256 encryption</strong>. 
     Your encryption key is derived from your password — we never see it.</p>
@@ -67,7 +67,7 @@ def _welcome_body(email: str) -> str:
     </div>
     <p>Get started by uploading files and setting a trusted contact on your dashboard.</p>
     <hr class="divider">
-    <p>Your dead man's switch is now <strong>active</strong>. Stay logged in to keep it active.</p>
+    <p>Your automated secure vault is now <strong>active</strong>. Stay logged in to keep it active.</p>
     """
 
 
@@ -83,7 +83,7 @@ def _warning_body(email: str, hours_inactive: int, login_url: str) -> str:
     <a href="{login_url}" class="btn">I'm Still Alive — Login Now</a>
     <p>If you cannot click the button, visit: {login_url}</p>
     <hr class="divider">
-    <p style="color:#ef4444">If you did NOT set up Dead Man's Switch, 
+    <p style="color:#ef4444">If you did NOT set up Automated Secure Vault, 
     please login immediately and review your account security.</p>
     """
 
@@ -98,7 +98,7 @@ def _transfer_body(
     return f"""
     <h1>📦 Files Ready for Download</h1>
     <p>You have been designated as a <strong>trusted contact</strong> by 
-    <strong>{owner_email}</strong> on Dead Man's Switch.</p>
+    <strong>{owner_email}</strong> on Automated Secure Vault.</p>
     <p>They have been inactive for an extended period. 
     Their <strong>{file_count} encrypted file(s)</strong> have been made available to you.</p>
     <div class="warning">
@@ -179,15 +179,15 @@ def _send_email_sync(to: str, subject: str, html_body: str) -> None:
 
 async def send_welcome_email(to: str) -> None:
     import asyncio
-    body = _base_template("Welcome to Dead Man's Switch", _welcome_body(to))
-    await asyncio.to_thread(_send_email_sync, to, "Welcome to Dead Man's Switch 🔐", body)
+    body = _base_template("Welcome to Automated Secure Vault", _welcome_body(to))
+    await asyncio.to_thread(_send_email_sync, to, "Welcome to Automated Secure Vault 🔐", body)
 
 
 async def send_warning_email(to: str, hours_inactive: int, frontend_url: str) -> None:
     import asyncio
     login_url = f"{frontend_url}/index.html"
     body = _base_template(
-        "Inactivity Warning — Dead Man's Switch",
+        "Inactivity Warning — Automated Secure Vault",
         _warning_body(to, hours_inactive, login_url),
     )
     await asyncio.to_thread(
@@ -206,7 +206,7 @@ async def send_transfer_email(
 ) -> None:
     import asyncio
     body = _base_template(
-        "Files Ready — Dead Man's Switch",
+        "Files Ready — Automated Secure Vault",
         _transfer_body(owner_email, file_count, download_url, expires_hours, key_salt),
     )
     await asyncio.to_thread(
@@ -217,5 +217,5 @@ async def send_transfer_email(
 
 async def send_otp_email(to: str, otp: str) -> None:
     import asyncio
-    body = _base_template("Your Login Code — Dead Man's Switch", _otp_body(otp))
-    await asyncio.to_thread(_send_email_sync, to, "🔑 Your Dead Man's Switch Login Code", body)
+    body = _base_template("Your Login Code — Automated Secure Vault", _otp_body(otp))
+    await asyncio.to_thread(_send_email_sync, to, "🔑 Your Automated Secure Vault Login Code", body)

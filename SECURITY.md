@@ -1,4 +1,4 @@
-# 🔒 Security Architecture — Dead Man's Switch
+# 🔒 Security Architecture — Automated Secure Vault
 
 ## Zero-Knowledge Encryption
 

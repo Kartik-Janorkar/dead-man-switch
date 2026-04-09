@@ -1,5 +1,5 @@
 """
-Tests for the Dead Man's Switch scheduler logic, check-in, trusted contact, and token flows.
+Tests for the Automated Secure Vault scheduler logic, check-in, trusted contact, and token flows.
 """
 from __future__ import annotations
 

@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info("Starting Dead Man's Switch API (env=%s)", settings.APP_ENV)
+    logger.info("Starting Automated Secure Vault API (env=%s)", settings.APP_ENV)
     await create_tables()
     start_scheduler()
     yield
@@ -39,7 +39,7 @@ async def lifespan(app: FastAPI):
 # ── App ───────────────────────────────────────────────────────────────────────
 
 app = FastAPI(
-    title="Dead Man's Switch API",
+    title="Automated Secure Vault API",
     description=(
         "Zero-knowledge encrypted file storage with automatic inactivity-triggered transfer. "
         "Files are encrypted client-side — the server never sees plaintext."

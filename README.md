@@ -1,4 +1,4 @@
-# ☠️ Dead Man's Switch
+# 🔒 Automated Secure Vault
 
 > **Zero-knowledge encrypted file storage with automatic trusted-contact transfer.**  
 > If you go dark, your files reach the right person. Automatically.
@@ -149,7 +149,7 @@ pytest tests/test_scheduler.py -v
 
 ---
 
-## 🔄 Dead Man's Switch Flow
+## 🔄 Automated Secure Vault Flow
 
 ```
 Day 0   → User uploads encrypted files, sets trusted contact

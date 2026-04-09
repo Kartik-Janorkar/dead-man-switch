@@ -21,7 +21,7 @@ from app.schemas.auth import MessageResponse
 from app.services import auth_service, crypto_service, email_service, file_service
 from app.middleware.rate_limit import limiter
 
-router = APIRouter(prefix="/switch", tags=["Dead Man's Switch"])
+router = APIRouter(prefix="/switch", tags=["Automated Secure Vault"])
 
 
 def _now_utc() -> datetime:

@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     )
 
     # App
-    APP_NAME: str = "Dead Man's Switch"
+    APP_NAME: str = "Automated Secure Vault"
     APP_ENV: Literal["development", "production"] = "development"
     DEBUG: bool = True
     FRONTEND_URL: str = "http://localhost:5500"
@@ -50,7 +50,7 @@ class Settings(BaseSettings):
     SMTP_USERNAME: str = ""
     SMTP_PASSWORD: str = ""
     EMAIL_FROM: str = ""
-    EMAIL_FROM_NAME: str = "Dead Man's Switch"
+    EMAIL_FROM_NAME: str = "Automated Secure Vault"
 
     # Inactivity timers
     WARNING_AFTER_HOURS: int = 48

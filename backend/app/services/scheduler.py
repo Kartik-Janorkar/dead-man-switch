@@ -155,7 +155,7 @@ def start_scheduler() -> None:
         _check_inactivity,
         trigger=IntervalTrigger(hours=1),
         id="inactivity_check",
-        name="Dead Man's Switch — Inactivity Check",
+        name="Automated Secure Vault — Inactivity Check",
         replace_existing=True,
         max_instances=1,
     )
